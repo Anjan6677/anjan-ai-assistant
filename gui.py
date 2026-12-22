@@ -1,5 +1,4 @@
 import json
-import os
 import random
 import string
 import tkinter as tk
@@ -8,11 +7,11 @@ from datetime import datetime
 
 file_name = "brain.json"
 
-# JSON ফাইল থেকে আগের তথ্য লোড করা
-if os.path.exists(file_name):
+# নিরাপদ উপায়ে JSON ফাইল লোড করা
+try:
     with open(file_name, "r", encoding="utf-8") as file:
         answers = json.load(file)
-else:
+except (FileNotFoundError, json.JSONDecodeError):
     answers = {
         "hello": "হ্যালো! আমি Anjan AI Assistant।",
         "python": "Python হলো AI শেখার সেরা ভাষা।",
@@ -50,7 +49,9 @@ def get_bot_response(question):
             expression = "".join(char for char in q if char in allowed_chars)
             result = eval(expression)
             return f"ফলাফল হলো: {result}"
-        except:
+        except ZeroDivisionError:
+            return "শূন্য দিয়ে ভাগ করা যায় না!"
+        except Exception:
             return "দুঃখিত, অংকটি বুঝতে পারিনি। এভাবে লেখো: 25 + 15"
             
     else:
