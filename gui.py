@@ -1,75 +1,32 @@
-import json
-import random
-import string
+"""Desktop GUI version: Tkinter window + chatbot.py-এর ChatBot class।"""
+
 import tkinter as tk
 from tkinter import scrolledtext, simpledialog
-from datetime import datetime
 
-file_name = "brain.json"
+from chatbot import ChatBot
 
-# নিরাপদ উপায়ে JSON ফাইল লোড করা
-try:
-    with open(file_name, "r", encoding="utf-8") as file:
-        answers = json.load(file)
-except (FileNotFoundError, json.JSONDecodeError):
-    answers = {
-        "hello": "হ্যালো! আমি Anjan AI Assistant।",
-        "python": "Python হলো AI শেখার সেরা ভাষা।",
-        "ai": "AI মানে Artificial Intelligence।",
-        "biryani": "বিরিয়ানি আমারও খুব পছন্দের খাবার!",
-        "linux": "Linux হলো ডেভেলপারদের জন্য দারুণ একটি অপারেটিং সিস্টেম।"
-    }
+bot = ChatBot()
 
-# চ্যাটবটের মূল লজিক ফাংশন
+
 def get_bot_response(question):
-    q = question.lower().strip()
-    
-    if q == "bye":
+    """ChatBot class থেকে উত্তর নেয়; না জানলে pop-up দিয়ে শেখে।"""
+    if question.lower().strip() == "bye":
         window.after(1000, window.destroy)
         return "বিদায়! আবার কথা হবে।"
-        
-    elif "time" in q or "সময়" in q:
-        return f"এখন সময় হলো: {datetime.now().strftime('%I:%M %p')}"
-        
-    elif "date" in q or "তারিখ" in q:
-        return f"আজকের তারিখ হলো: {datetime.now().strftime('%d %B, %Y')}"
-        
-    elif "toss" in q or "coin" in q or "টস" in q:
-        result = random.choice(["হেড (Heads)", "টেইল (Tails)"])
-        return f"কয়েন টসে উঠেছে: {result}"
-        
-    elif "password" in q or "পাসওয়ার্ড" in q:
-        characters = string.ascii_letters + string.digits + "@#$%"
-        password = "".join(random.choice(characters) for _ in range(10))
-        return f"তোমার জন্য ১০ অক্ষরের নতুন পাসওয়ার্ড: {password}"
-        
-    elif any(op in q for op in ["+", "-", "*", "/"]) and any(char.isdigit() for char in q):
-        try:
-            allowed_chars = "0123456789+-*/.() "
-            expression = "".join(char for char in q if char in allowed_chars)
-            result = eval(expression)
-            return f"ফলাফল হলো: {result}"
-        except ZeroDivisionError:
-            return "শূন্য দিয়ে ভাগ করা যায় না!"
-        except Exception:
-            return "দুঃখিত, অংকটি বুঝতে পারিনি। এভাবে লেখো: 25 + 15"
-            
-    else:
-        matched_answers = [answers[k] for k in answers if k in q]
-        if matched_answers:
-            return "\n".join(matched_answers)
-        else:
-            # উত্তর না জানলে পপ-আপ বক্সে নতুন উত্তর শেখা
-            new_answer = simpledialog.askstring(
-                "নতুন উত্তর শেখাও", 
-                f"'{question}'-এর উত্তর আমি জানি না।\nতুমি কি আমাকে উত্তরটা শিখিয়ে দেবে?"
-            )
-            if new_answer and new_answer.strip():
-                answers[q] = new_answer.strip()
-                with open(file_name, "w", encoding="utf-8") as file:
-                    json.dump(answers, file, ensure_ascii=False, indent=4)
-                return "ধন্যবাদ! আমি নতুন উত্তরটি স্থায়ীভাবে শিখে নিয়েছি।"
-            return "দুঃখিত, এটা আমি এখনো জানি না।"
+
+    reply = bot.respond(question)
+    if reply is not None:
+        return reply
+
+    new_answer = simpledialog.askstring(
+        "নতুন উত্তর শেখাও",
+        f"'{question}'-এর উত্তর আমি জানি না।\nতুমি কি আমাকে উত্তরটা শিখিয়ে দেবে?"
+    )
+    if new_answer and new_answer.strip():
+        bot.learn(question, new_answer)
+        return "ধন্যবাদ! আমি নতুন উত্তরটি স্থায়ীভাবে শিখে নিয়েছি।"
+    return "দুঃখিত, এটা আমি এখনো জানি না।"
+
 
 # মেসেজ পাঠানোর ফাংশন
 def send_message(event=None):

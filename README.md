@@ -13,8 +13,15 @@ A small rule-based chatbot built in Python by **Anjan Halder** as part of his jo
 ## Concepts used
 - Dictionaries, `input()` and `.lower()`, `for` / `while` loops, the `in` operator
 - Boolean flags (`found = False / True`)
+- OOP: a reusable `ChatBot` class (`__init__`, `self`, methods) shared by the terminal and GUI versions
+- Error handling with `try/except` (missing/corrupt `brain.json`, division by zero)
 - JSON file reading/writing (`json.load` / `json.dump`)
 - `datetime` formatting, `try/except`, generator expressions with `any()`
+
+## Project structure
+- `chatbot.py` — the `ChatBot` class (all the logic)
+- `main.py` — terminal chat loop
+- `gui.py` — Tkinter desktop window
 
 ## Desktop GUI
 A Tkinter window version with a chat box, input field and "পাঠাও" button — unknown questions open a pop-up so you can teach the bot a new answer.
